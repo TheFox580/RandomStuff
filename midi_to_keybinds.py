@@ -85,7 +85,7 @@ def read_input(input_device: pygame.midi.Input):
     start_time = now.strftime('piano_recording_%d-%m-%Y-%H-%M-%S')
     if RECORD_KEYS:
         print("starting " + start_time)
-        with open(start_time + ".txt", "w") as f:
+        with open("piano_recordings/" + start_time + ".txt", "w") as f:
             f.close() #Initialise file
     while True:
         for key in toggle.keys():
@@ -106,7 +106,7 @@ def read_input(input_device: pygame.midi.Input):
             key = get_key_pressed(note)
 
             if RECORD_KEYS:
-                with open(start_time + ".txt", "a") as f:
+                with open("piano_recordings/" + start_time + ".txt", "a") as f:
                     f.write(f"{note} {velocity} {timestamp}\n")
                     f.close()
 
