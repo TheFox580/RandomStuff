@@ -1,6 +1,6 @@
 import pygame.midi
 import keyboard, mouse
-import datetime
+import datetime, time
 
 RECORD_KEYS = True #Sets if you want your keys to be recorded
 
@@ -10,6 +10,7 @@ keymap = {
     38: 'g',
     47: 'ctrl',
     48: 'shift',
+    49: 'q',
     50: 'a',
     51: 'w',
     52: 's',
@@ -33,6 +34,17 @@ keymap = {
     96: 'backspace',
 }
 
+toggle = {
+    'mouse_up': False,
+    'mouse_down': False,
+    'mouse_left': False,
+    'mouse_right': False,
+    'mouse_up_inv': False,
+    'mouse_down_inv': False,
+    'mouse_left_inv': False,
+    'mouse_right_inv': False,
+}
+
 def get_devices() -> list[tuple[int, tuple[bytes, bytes, int, int, int]]]:
     devices: list[tuple[int, tuple[bytes, bytes, int, int, int]]] = []
     for i in range(pygame.midi.get_count()):
@@ -47,6 +59,27 @@ def get_key_pressed(piano_key:int):
     return keymap[piano_key]
 
 
+def get_key_movement(key:str) -> tuple[int, int]:
+    match key:
+        case 'mouse_up':
+            return (0, -100)
+        case 'mouse_down':
+            return (0, 100)
+        case 'mouse_left':
+            return (-100, 0)
+        case 'mouse_right':
+            return (100, 0)
+        case 'mouse_up_inv':
+            return (0, -2)
+        case 'mouse_down_inv':
+            return (0, 2)
+        case 'mouse_left_inv':
+            return (-2, 0)
+        case 'mouse_right_inv':
+            return (2, 0)
+        case _:
+            return (0, 0)
+
 def read_input(input_device: pygame.midi.Input):
     now = datetime.datetime.now()
     start_time = now.strftime('piano_recording_%d-%m-%Y-%H-%M-%S')
@@ -55,6 +88,12 @@ def read_input(input_device: pygame.midi.Input):
         with open(start_time + ".txt", "w") as f:
             f.close() #Initialise file
     while True:
+        for key in toggle.keys():
+            if toggle[key]:
+                movement = get_key_movement(key)
+                mouse.move(movement[0], movement[1], absolute=False)
+                time.sleep(0.005)
+
         if input_device.poll():
             event = input_device.read(1)[0]
 
@@ -76,24 +115,10 @@ def read_input(input_device: pygame.midi.Input):
             elif key.startswith("mouse"):
                 if pressed:
                     print(f"Mouse movement start: {key}")
-                    if key == "mouse_up":
-                        mouse.move(0, -250, absolute=False)
-                    elif key == "mouse_down":
-                        mouse.move(0, 250, absolute=False)
-                    elif key == "mouse_left":
-                        mouse.move(-1000, 0, absolute=False)
-                    elif key == "mouse_right":
-                        mouse.move(1000, 0, absolute=False)
-                    elif key == "mouse_up_inv":
-                        mouse.move(0, -25, absolute=False)
-                    elif key == "mouse_down_inv":
-                        mouse.move(0, 25, absolute=False)
-                    elif key == "mouse_left_inv":
-                        mouse.move(-25, 0, absolute=False)
-                    elif key == "mouse_right_inv":
-                        mouse.move(25, 0, absolute=False)
+                    toggle[key] = True
                 else:
                     print(f"Mouse movement end: {key}")
+                    toggle[key] = False
             elif key.startswith("click"):
                 if pressed:
                     print(f"Mouse press: {key}")
